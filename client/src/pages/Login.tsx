@@ -1,12 +1,17 @@
 import { Card, CardContent } from "@/components/ui/card"
 import icon from "../assets/icon.png"
 import { Badge } from "@/components/ui/badge"
-import{ArrowRight, Map, Plane, Sparkles, Wallet} from "lucide-react"
+import{ArrowRight, LoaderCircle, Map, Plane, Sparkles, Wallet} from "lucide-react"
 import { APP_NAME } from "@/lib/helpers"
 import { Button } from "@/components/ui/button"
 import {FcGoogle} from "react-icons/fc"
 
 import {motion} from "motion/react"
+import { useState } from "react"
+import { signInWithPopup } from "firebase/auth"
+import { auth, provider } from "@/lib/firebase"
+import api from "@/lib/axios"
+import { replace, useNavigate } from "react-router-dom"
 
 const features = [
     {icon:Sparkles, title:"AI Itineraries"},
@@ -18,6 +23,35 @@ const verticalLines = ["15%" , "50%" , "85%"]
 const horizontalLines = ["25%" , "75%"]
 
 function Login() {
+
+    const [loading,setLoading] = useState(false)
+    const [error,setError]=useState("")
+    const navigate = useNavigate()
+
+
+    const handleGoogleAuth = async()=>{
+        try {
+            setLoading(true)
+            setError("")
+
+            const result = await signInWithPopup(auth,provider)
+            // console.log(result)
+
+            const firebaseToken = await result.user.getIdToken()
+            const {data}=await api.post("/api/auth/google",{firebaseToken})
+            console.log(data)
+
+            navigate("/", {replace:true})
+
+            setLoading(false)
+        } catch (error) {
+            console.log(error)
+            setLoading(false)
+            setError("Google login failed. Please try again!")
+            
+        }
+    }
+
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-b from-[#e8f0ff] via-white to-[#f3f7ff] p-4 text-slate-900">
         {/* Top left circle*/}
@@ -132,15 +166,35 @@ function Login() {
                         whileTap={{scale:0.97}}
                     >
 
-                        <Button className="h-12 w-full gap-3 rounded-xl bg-blue-600 text-base font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-800">
+                        <Button 
+                        onClick={handleGoogleAuth}
+                        disabled={loading}
+                        className="h-12 w-full gap-3 rounded-xl bg-blue-600 text-base font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-800">
 
-                            <span className="rounded-full bg-white p-1">
-                                <FcGoogle className="w-4 h-4"/>
-                            </span>
-                            Continue with Google
-                            <ArrowRight className="w-4 h-4"/>
+                            {loading ? 
+                                <LoaderCircle className="h-5 w-5 animate-spin" /> 
+                                : 
+                                <span className="rounded-full bg-white p-1">
+                                    <FcGoogle className="w-4 h-4"/>
+                                </span>
+                            }
+
+                            {loading ? 
+                                "Signing in..... " 
+                                : 
+                                "Continue with Google"
+                            }
+
+                            {!loading && <ArrowRight className="w-4 h-4"/>}
+
                         </Button>
                     </motion.div>
+
+                    {error && 
+                        <p className="text-sm text-red-600" role="alert">
+                            {error}
+                        </p>
+                    }
 
                     <p className="flex item-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-white/60 py-2 text-sm text-blue-700">
                         Get <b> 150 Free Trip Coins </b> on signup
