@@ -1,1 +1,1 @@
-export const APP_NAME = "Tripora.AI"
+export const APP_NAME = "TriporaAI"
