@@ -125,8 +125,9 @@ export const getCurrentUser = async(req:Request,res:Response)=>{
     }=req.user
 
     return res.status(200).json({
-        message:"Google Authentication Successful",
+        
         success:true,
+        message:"Google Authentication Successful",
         user:{
             id,
             name,
