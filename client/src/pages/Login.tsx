@@ -11,7 +11,7 @@ import { useState } from "react"
 import { signInWithPopup } from "firebase/auth"
 import { auth, provider } from "@/lib/firebase"
 import api from "@/lib/axios"
-import { replace, useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 
 const features = [
     {icon:Sparkles, title:"AI Itineraries"},
