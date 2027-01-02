@@ -1,3 +1,4 @@
+import { APP_NAME } from "@/lib/helpers"
 import { Plane } from "lucide-react"
 import {motion} from "motion/react"
 
@@ -15,6 +16,20 @@ function LoadingScreen() {
             <Plane className="absolute -top-3 h-6 w-6 rotate-45 text-blue-600"/>
 
         </motion.div>
+
+        <div className="relative text-center">
+
+            <h2 className="text-xl font-semibold">{APP_NAME}</h2>
+            <motion.p
+            animate={{opacity:[0.4,1,0.4]}}
+            transition={{duration:3, repeat:Infinity}}
+            
+            className="mt-1 text-sm text-slate-500"
+            >
+                Loading your trips...
+            </motion.p>
+
+        </div>
       
     </div>
   )
