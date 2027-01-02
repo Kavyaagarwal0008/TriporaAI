@@ -12,6 +12,9 @@ import { signInWithPopup } from "firebase/auth"
 import { auth, provider } from "@/lib/firebase"
 import api from "@/lib/axios"
 import { useNavigate } from "react-router-dom"
+import { useDispatch } from "react-redux"
+import type { AppDispatch } from "@/redux/store"
+import { setUser } from "@/redux/authSlice"
 
 const features = [
     {icon:Sparkles, title:"AI Itineraries"},
@@ -28,6 +31,8 @@ function Login() {
     const [error,setError]=useState("")
     const navigate = useNavigate()
 
+    const dispatch = useDispatch<AppDispatch>()
+
 
     const handleGoogleAuth = async()=>{
         try {
@@ -39,15 +44,21 @@ function Login() {
 
             const firebaseToken = await result.user.getIdToken()
             const {data}=await api.post("/api/auth/google",{firebaseToken})
-            console.log(data)
+            // console.log(data)
+            dispatch(setUser(data.user))
 
-            navigate("/", {replace:true})
+            navigate("/home", {replace:true})
 
             setLoading(false)
         } catch (error) {
-            console.log(error)
-            setLoading(false)
-            setError("Google login failed. Please try again!")
+            console.error("GOOGLE AUTH ERROR:", error);
+
+        if (error instanceof Error) {
+            console.error("Error message:", error.message);
+            console.error("Error stack:", error.stack);
+        }
+
+        
             
         }
     }
